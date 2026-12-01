@@ -65,7 +65,17 @@ function loadStoredTrees(): TreeRow[] {
     if (!raw) return INITIAL_TREES;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
+      return parsed.map((tree: TreeRow) => {
+        if (tree.id !== 'cerisier') return tree;
+        const hasLegacyGoudron = tree.tasks?.some((t) => t.id === 'cerisier-goudron');
+        if (!hasLegacyGoudron) return tree;
+        return {
+          ...tree,
+          generalNote:
+            'Pas de goudron de Norvège sur les plaies (favorise champignons et gommose). Éviter les grosses coupes hivernales.',
+          tasks: tree.tasks.filter((t) => t.id !== 'cerisier-goudron'),
+        };
+      });
     }
     return INITIAL_TREES;
   } catch {

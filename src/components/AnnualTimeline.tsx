@@ -172,6 +172,14 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
   const refDoy = dayOfYear(referenceDate);
   const refPercent = dayOfYearToPercent(refDoy + 0.5);
 
+  // Prevent the red date badge from clipping on January (left) or December (right)
+  const badgeAlignClass =
+    refPercent < 10
+      ? 'translate-x-0'
+      : refPercent > 86
+      ? '-translate-x-full'
+      : '-translate-x-1/2';
+
   const handleEmptyTrackClick = (e: React.MouseEvent<HTMLDivElement>, tree: TreeRow) => {
     if (e.target !== e.currentTarget) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -205,10 +213,37 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
   return (
     <div className="bg-[var(--surface-bg)] border border-[var(--border-subtle)] rounded-lg overflow-hidden">
       <div className="overflow-x-auto">
-        <div className="min-w-[1040px] relative" ref={gridRef}>
-          {/* Top Timeline Header */}
+        <div className="min-w-[1080px] relative" ref={gridRef}>
+          {/* Dedicated Top Indicator Rail for "Aujourd'hui" badge (never overlaps months!) */}
           <div className="flex border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]">
-            <div className="w-56 shrink-0 sticky left-0 z-20 bg-[var(--surface-subtle)] border-r border-[var(--border-subtle)] px-4 py-2 flex items-center justify-between gap-2">
+            <div className="w-[17.5rem] shrink-0 sticky left-0 z-20 bg-[var(--surface-subtle)] border-r border-[var(--border-subtle)] px-4 py-1 flex items-center justify-between">
+              <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                Repère temporel
+              </span>
+              <span className="text-[11px] text-[var(--text-muted)] tabular-nums">365 jours</span>
+            </div>
+            <div className="flex-1 relative h-7">
+              <div
+                style={{ left: `${refPercent}%` }}
+                className={`absolute top-1 z-30 pointer-events-none ${badgeAlignClass}`}
+              >
+                <span className="px-2 py-0.5 text-[11px] font-mono font-semibold tabular-nums bg-red-600 text-white rounded shadow-xs whitespace-nowrap inline-block">
+                  {isSimulatedDate
+                    ? `Simulé · ${formatMonthDay(referenceDate)}`
+                    : `Aujourd’hui · ${formatMonthDay(referenceDate)}`}
+                </span>
+              </div>
+              <div
+                style={{ left: `${refPercent}%` }}
+                className="absolute top-0 bottom-0 w-[2px] bg-red-600 z-20 pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+
+          {/* Month Names Header Row */}
+          <div className="flex border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]">
+            <div className="w-[17.5rem] shrink-0 sticky left-0 z-20 bg-[var(--surface-subtle)] border-r border-[var(--border-subtle)] px-4 py-2 flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
                 Arbre / Poste ({trees.length})
               </span>
@@ -223,8 +258,7 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
               </button>
             </div>
 
-            <div className="flex-1 relative h-10">
-              {/* Top Month Header Cells */}
+            <div className="flex-1 relative h-9">
               <div className="absolute inset-0 flex">
                 {monthBlocks.map((m) => {
                   const isCurrentMonth = m.index === referenceDate.month;
@@ -245,18 +279,11 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
                   );
                 })}
               </div>
-
-              {/* Reference Date Top Badge */}
               <div
                 style={{ left: `${refPercent}%` }}
-                className="absolute top-0 bottom-0 z-30 pointer-events-none -translate-x-1/2 flex flex-col items-center justify-end pb-0.5"
-              >
-                <span className="px-1.5 py-0.5 text-[11px] font-mono font-semibold tabular-nums bg-red-600 text-white rounded shadow-xs whitespace-nowrap">
-                  {isSimulatedDate
-                    ? `Simulé · ${formatMonthDay(referenceDate)}`
-                    : `Aujourd’hui · ${formatMonthDay(referenceDate)}`}
-                </span>
-              </div>
+                className="absolute top-0 bottom-0 w-[2px] bg-red-600 z-20 pointer-events-none"
+                aria-hidden="true"
+              />
             </div>
           </div>
 
@@ -264,7 +291,8 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
           <div className="relative divide-y divide-[var(--border-subtle)]">
             {trees.map((tree, idx) => {
               const { items, laneCount } = layoutTasksInLanes(tree.tasks);
-              const rowHeight = Math.max(52, laneCount * 36 + 16);
+              const baseHeight = tree.generalNote ? 60 : 52;
+              const rowHeight = Math.max(baseHeight, laneCount * 36 + 16);
               const rowBgClass =
                 idx % 2 === 1
                   ? 'bg-[var(--row-odd)]'
@@ -277,32 +305,43 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
                 >
                   {/* Sticky Left Column */}
                   <div
-                    className={`w-56 shrink-0 sticky left-0 z-20 border-r border-[var(--border-subtle)] px-4 py-2.5 flex items-center justify-between gap-2 transition-colors ${rowBgClass} group-hover:bg-[var(--row-hover)]`}
+                    className={`w-[17.5rem] shrink-0 sticky left-0 z-20 border-r border-[var(--border-subtle)] px-4 py-2 flex items-center justify-between gap-2 transition-colors ${rowBgClass} group-hover:bg-[var(--row-hover)]`}
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => onEditTree(tree)}
                         className="text-left text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-text)] truncate block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded"
-                        title={tree.generalNote || tree.name}
+                        title={tree.generalNote ? `${tree.name} — ${tree.generalNote}` : tree.name}
                       >
                         {tree.name}
                       </button>
                       <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 truncate">
-                        <span>{tree.category}</span>
+                        <span className="truncate">{tree.category}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="tabular-nums">
+                        <span className="tabular-nums shrink-0">
                           {tree.tasks.length} {tree.tasks.length > 1 ? 'périodes' : 'période'}
                         </span>
                       </div>
+                      {tree.generalNote && (
+                        <button
+                          type="button"
+                          onClick={() => onEditTree(tree)}
+                          title={tree.generalNote}
+                          style={{ color: 'var(--note-text)' }}
+                          className="mt-0.5 text-left text-[11px] font-medium leading-snug line-clamp-2 w-full hover:underline"
+                        >
+                          {tree.generalNote}
+                        </button>
+                      )}
                     </div>
 
-                    <div className="flex items-center gap-1 opacity-75 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0 no-print">
+                    <div className="flex items-center gap-0.5 opacity-75 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0 no-print">
                       <button
                         type="button"
                         onClick={() => onEditTree(tree)}
                         className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                        title="Modifier cet arbre"
+                        title="Modifier cet arbre ou son commentaire"
                         aria-label={`Modifier ${tree.name}`}
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -391,7 +430,7 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
 
             {/* Full-Height Red "Today / Reference Date" Vertical Marker */}
             <div
-              style={{ left: `calc(14rem + (100% - 14rem) * ${refPercent / 100})` }}
+              style={{ left: `calc(17.5rem + (100% - 17.5rem) * ${refPercent / 100})` }}
               className="absolute top-0 bottom-0 w-[2px] bg-red-600 z-30 pointer-events-none"
               aria-hidden="true"
             />
@@ -401,7 +440,7 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
           <div className="border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)]">
             {/* Months Repeat Bar */}
             <div className="flex border-b border-[var(--border-subtle)]">
-              <div className="w-56 shrink-0 sticky left-0 z-20 bg-[var(--surface-subtle)] border-r border-[var(--border-subtle)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)]">
+              <div className="w-[17.5rem] shrink-0 sticky left-0 z-20 bg-[var(--surface-subtle)] border-r border-[var(--border-subtle)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)]">
                 Mois de l’année
               </div>
               <div className="flex-1 relative h-7 flex">
@@ -432,7 +471,7 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
 
             {/* Colored Seasons Band */}
             <div className="flex border-b border-[var(--border-subtle)]">
-              <div className="w-56 shrink-0 sticky left-0 z-20 bg-[var(--surface-subtle)] border-r border-[var(--border-subtle)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)]">
+              <div className="w-[17.5rem] shrink-0 sticky left-0 z-20 bg-[var(--surface-subtle)] border-r border-[var(--border-subtle)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)]">
                 Saisons
               </div>
               <div className="flex-1 relative h-7">
@@ -455,7 +494,7 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
 
             {/* Fine Graduation Ruler (73 ticks = 5-day intervals across 365 days) */}
             <div className="flex">
-              <div className="w-56 shrink-0 sticky left-0 z-20 bg-[var(--surface-subtle)] border-r border-[var(--border-subtle)] px-4 py-1 text-[11px] text-[var(--text-muted)]">
+              <div className="w-[17.5rem] shrink-0 sticky left-0 z-20 bg-[var(--surface-subtle)] border-r border-[var(--border-subtle)] px-4 py-1 text-[11px] text-[var(--text-muted)]">
                 Repères (pas de 5 jours)
               </div>
               <div className="flex-1 relative h-4 bg-[var(--surface-bg)] flex">

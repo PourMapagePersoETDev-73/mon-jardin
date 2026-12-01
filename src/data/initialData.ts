@@ -100,7 +100,8 @@ export const INITIAL_TREES: TreeRow[] = [
     id: 'cerisier',
     name: 'Cerisier',
     category: 'Fruitier',
-    generalNote: 'Les arbres à noyaux redoutent les grosses coupes hivernales (risque de gommose).',
+    generalNote:
+      'Pas de goudron de Norvège sur les plaies (favorise champignons et gommose). Éviter les grosses coupes hivernales.',
     tasks: [
       {
         id: 'cerisier-pucerons',
@@ -128,15 +129,6 @@ export const INITIAL_TREES: TreeRow[] = [
         end: { month: 10, day: 31 },
         weatherTip: 'Temps sec, avant les pluies froides',
         notes: 'Raccourcissement modéré en fin d’été / début d’automne pour contenir l’envergure sans provoquer de stress excessif.',
-      },
-      {
-        id: 'cerisier-goudron',
-        label: 'Pas de goudron de Norvège',
-        type: 'vigilance',
-        start: { month: 12, day: 1 },
-        end: { month: 12, day: 31 },
-        weatherTip: 'Règle de cicatrisation',
-        notes: 'Ne jamais appliquer de goudron de Norvège sur les plaies du cerisier : il enferme l’humidité et favorise les champignons et la gommose. Préférer une coupe nette en biais.',
       },
     ],
   },

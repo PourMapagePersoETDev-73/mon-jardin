@@ -24,8 +24,9 @@
   --accent-hover: #166534;
   --accent-text: #15803d;
   --accent-soft: #dcfce7;
-  --month-active-bg: rgba(239, 68, 68, 0.08);
-  --month-active-text: #991b1b;
+  --month-active-bg: rgba(21, 128, 61, 0.08);
+  --month-active-text: #166534;
+  --note-text: #b45309;
 }
 
 :root[data-theme="fonce"] {
@@ -44,8 +45,9 @@
   --accent-hover: #15803d;
   --accent-text: #4ade80;
   --accent-soft: rgba(22, 163, 74, 0.18);
-  --month-active-bg: rgba(239, 68, 68, 0.14);
-  --month-active-text: #fca5a5;
+  --month-active-bg: rgba(34, 197, 94, 0.14);
+  --month-active-text: #86efac;
+  --note-text: #fcd34d;
 }
 
 :root[data-theme="bleu"] {
@@ -64,8 +66,9 @@
   --accent-hover: #1e40af;
   --accent-text: #1d4ed8;
   --accent-soft: #dbeafe;
-  --month-active-bg: rgba(220, 38, 38, 0.09);
-  --month-active-text: #991b1b;
+  --month-active-bg: rgba(29, 78, 216, 0.11);
+  --month-active-text: #1e40af;
+  --note-text: #b45309;
 }
 
 :root[data-theme="vert"] {
@@ -84,8 +87,9 @@
   --accent-hover: #166534;
   --accent-text: #15803d;
   --accent-soft: #dcfce7;
-  --month-active-bg: rgba(220, 38, 38, 0.09);
-  --month-active-text: #991b1b;
+  --month-active-bg: rgba(21, 128, 61, 0.12);
+  --month-active-text: #14532d;
+  --note-text: #b45309;
 }
 
 @layer base {
