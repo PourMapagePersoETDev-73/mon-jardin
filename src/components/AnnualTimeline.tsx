@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bug,
@@ -108,6 +108,12 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
   onEditTree,
 }) => {
   const gridRef = useRef<HTMLDivElement | null>(null);
+  const [hoveredNote, setHoveredNote] = useState<{
+    name: string;
+    note: string;
+    top: number;
+    left: number;
+  } | null>(null);
 
   const monthBlocks = useMemo(() => {
     let accDays = 0;
@@ -291,7 +297,7 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
           <div className="relative divide-y divide-[var(--border-subtle)]">
             {trees.map((tree, idx) => {
               const { items, laneCount } = layoutTasksInLanes(tree.tasks);
-              const baseHeight = tree.generalNote ? 60 : 52;
+              const baseHeight = tree.generalNote ? 56 : 52;
               const rowHeight = Math.max(baseHeight, laneCount * 36 + 16);
               const rowBgClass =
                 idx % 2 === 1
@@ -326,10 +332,32 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
                       {tree.generalNote && (
                         <button
                           type="button"
-                          onClick={() => onEditTree(tree)}
-                          title={tree.generalNote}
+                          onClick={() => {
+                            setHoveredNote(null);
+                            onEditTree(tree);
+                          }}
+                          onMouseEnter={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setHoveredNote({
+                              name: tree.name,
+                              note: tree.generalNote!,
+                              top: rect.bottom + 6,
+                              left: rect.left,
+                            });
+                          }}
+                          onMouseLeave={() => setHoveredNote(null)}
+                          onFocus={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setHoveredNote({
+                              name: tree.name,
+                              note: tree.generalNote!,
+                              top: rect.bottom + 6,
+                              left: rect.left,
+                            });
+                          }}
+                          onBlur={() => setHoveredNote(null)}
                           style={{ color: 'var(--note-text)' }}
-                          className="mt-0.5 text-left text-[11px] font-medium leading-snug line-clamp-2 w-full hover:underline"
+                          className="mt-0.5 text-left text-[11px] font-medium truncate block w-full hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded"
                         >
                           {tree.generalNote}
                         </button>
@@ -517,6 +545,22 @@ export const AnnualTimeline: React.FC<AnnualTimelineProps> = ({
           </div>
         </div>
       </div>
+
+      {hoveredNote && (
+        <div
+          role="tooltip"
+          style={{
+            top: `${Math.min(hoveredNote.top, window.innerHeight - 120)}px`,
+            left: `${Math.min(hoveredNote.left, window.innerWidth - 320)}px`,
+          }}
+          className="fixed z-50 max-w-xs bg-[var(--surface-bg)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-md px-3 py-2 shadow-lg pointer-events-none"
+        >
+          <p className="text-xs font-semibold">{hoveredNote.name}</p>
+          <p className="mt-0.5 text-xs leading-relaxed" style={{ color: 'var(--note-text)' }}>
+            {hoveredNote.note}
+          </p>
+        </div>
+      )}
     </div>
   );
 };
