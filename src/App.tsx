@@ -5,6 +5,7 @@ import {
   Plus,
   Printer,
   QrCode,
+  RefreshCw,
   RotateCcw,
   Search,
   Upload,
@@ -28,12 +29,14 @@ import {
 } from './utils/yearlessDate';
 import { TASK_TYPE_META } from './utils/taskStyles';
 import { AnnualTimeline } from './components/AnnualTimeline';
+import { YearOverviewBar } from './components/YearOverviewBar';
 import { CurrentFocusPanel } from './components/CurrentFocusPanel';
 import { TaskDetailModal } from './components/TaskDetailModal';
 import { TreeManagerModal } from './components/TreeManagerModal';
 import { CatalogView, ImprovementsView } from './components/CatalogAndIdeasView';
 import { ShareAndDeployView } from './components/ShareAndDeployView';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
+import { useAppUpdate } from './hooks/useAppUpdate';
 
 const STORAGE_KEY = 'mon_jardin_trees_v1';
 const LEGACY_STORAGE_KEY = 'mon_verger_trees_v1';
@@ -122,6 +125,7 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeId>(loadStoredTheme);
   const [activeTab, setActiveTab] = useState<ActiveTab>('planning');
   const [pendingSharedTrees, setPendingSharedTrees] = useState<TreeRow[] | null>(null);
+  const { version, hasUpdateReady, status: updateStatus, checkOrApplyUpdate } = useAppUpdate();
 
   const todayMonthDay = useMemo(() => getTodayMonthDay(), []);
   const currentCycleYear = useMemo(() => new Date().getFullYear(), []);
@@ -487,7 +491,7 @@ export default function App() {
               Mon Jardin — Planning annuel
             </h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Cycle perpétuel sans année · {trees.length} postes suivis ·{' '}
+              <span className="font-mono font-semibold">{version}</span> · Cycle perpétuel sans année · {trees.length} postes suivis ·{' '}
               <span className="tabular-nums">
                 {doneCount}/{totalTasksCount} interventions cochées cette saison
               </span>
@@ -582,6 +586,16 @@ export default function App() {
 
         {activeTab === 'planning' && (
           <div className="space-y-6">
+            {/* Simple General Overview of the Whole Year (no horizontal scroll) */}
+            <YearOverviewBar
+              trees={trees}
+              referenceDate={referenceDate}
+              isSimulatedDate={isSimulated}
+              cycleYear={currentCycleYear}
+              onSelectTask={(tree, task) => setTaskModalState({ tree, task })}
+              onEditTree={(tree) => setTreeModalState({ open: true, tree })}
+            />
+
             {/* Compact Focus Panel */}
             <CurrentFocusPanel
               trees={trees}
@@ -642,9 +656,36 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Data, QR Share, Install & Print Utilities */}
+              {/* Data, QR Share, Install, Update & Print Utilities */}
               <div className="flex flex-wrap items-center gap-2">
                 <PWAInstallButton compact onOpenShareTab={() => setActiveTab('partager')} />
+
+                <button
+                  type="button"
+                  onClick={checkOrApplyUpdate}
+                  disabled={updateStatus === 'checking'}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+                    hasUpdateReady
+                      ? 'bg-[var(--accent-bg)] border-[var(--accent-bg)] text-white hover:bg-[var(--accent-hover)]'
+                      : 'text-[var(--text-secondary)] bg-[var(--surface-bg)] border-[var(--border-subtle)] hover:bg-[var(--surface-subtle)]'
+                  }`}
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${updateStatus === 'checking' ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {hasUpdateReady
+                      ? 'Installer mise à jour'
+                      : updateStatus === 'checking'
+                      ? 'Vérification…'
+                      : updateStatus === 'up-to-date'
+                      ? `À jour (${version})`
+                      : updateStatus === 'offline'
+                      ? 'Hors ligne'
+                      : `Mettre à jour (${version})`}
+                  </span>
+                </button>
 
                 <button
                   type="button"
@@ -855,7 +896,15 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'partager' && <ShareAndDeployView trees={trees} />}
+        {activeTab === 'partager' && (
+          <ShareAndDeployView
+            trees={trees}
+            version={version}
+            hasUpdateReady={hasUpdateReady}
+            updateStatus={updateStatus}
+            onCheckOrApplyUpdate={checkOrApplyUpdate}
+          />
+        )}
 
         {activeTab === 'ameliorations' && <ImprovementsView />}
       </main>

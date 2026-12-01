@@ -1,12 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, Download, Github, Laptop, QrCode, Smartphone } from 'lucide-react';
+import { Check, Copy, Download, Github, Laptop, QrCode, RefreshCw, Smartphone } from 'lucide-react';
 import type { TreeRow } from '../types/planner';
+import type { UpdateCheckStatus } from '../hooks/useAppUpdate';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface ShareAndDeployViewProps {
   trees: TreeRow[];
+  version: string;
+  hasUpdateReady: boolean;
+  updateStatus: UpdateCheckStatus;
+  onCheckOrApplyUpdate: () => void;
 }
 
 function encodeTreesToHash(trees: TreeRow[]): string {
@@ -19,7 +24,13 @@ function encodeTreesToHash(trees: TreeRow[]): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export const ShareAndDeployView: React.FC<ShareAndDeployViewProps> = ({ trees }) => {
+export const ShareAndDeployView: React.FC<ShareAndDeployViewProps> = ({
+  trees,
+  version,
+  hasUpdateReady,
+  updateStatus,
+  onCheckOrApplyUpdate,
+}) => {
   const defaultBaseUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
@@ -209,16 +220,42 @@ export const ShareAndDeployView: React.FC<ShareAndDeployViewProps> = ({ trees })
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-              Installer en application sur Android, iPhone et PC
+              Installer et mettre à jour ({version})
             </h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Mon Jardin est une application web installable (PWA) : elle s’ouvre en plein écran comme une vraie appli et fonctionne même hors connexion dans le jardin.
             </p>
           </div>
-          <div className="shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onCheckOrApplyUpdate}
+              disabled={updateStatus === 'checking'}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md border transition-colors whitespace-nowrap ${
+                hasUpdateReady
+                  ? 'bg-[var(--accent-bg)] border-[var(--accent-bg)] text-white hover:bg-[var(--accent-hover)]'
+                  : 'text-[var(--text-secondary)] bg-[var(--surface-bg)] border-[var(--border-subtle)] hover:bg-[var(--surface-subtle)]'
+              }`}
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${updateStatus === 'checking' ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>
+                {hasUpdateReady
+                  ? 'Installer la mise à jour'
+                  : updateStatus === 'checking'
+                  ? 'Vérification…'
+                  : updateStatus === 'up-to-date'
+                  ? `À jour (${version})`
+                  : updateStatus === 'offline'
+                  ? 'Hors ligne'
+                  : 'Mettre à jour'}
+              </span>
+            </button>
             {isInstalled ? (
               <span className="text-xs font-medium text-[var(--accent-text)]">
-                Application déjà installée sur cet appareil
+                Installée sur cet appareil
               </span>
             ) : (
               <PWAInstallButton />
