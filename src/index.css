@@ -108,6 +108,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.timeline-grid {
+  --timeline-label-w: 9.5rem;
+}
+
+@media (min-width: 640px) {
+  .timeline-grid {
+    --timeline-label-w: 17.5rem;
+  }
+}
+
 @media print {
   @page {
     size: landscape;
