@@ -1,0 +1,6 @@
+{
+  "name": "Mon Verger — Planning de taille annuel",
+  "description": "Planning annuel sans année pour suivre la taille des arbres fruitiers, arbustes et entretiens du jardin selon la période de l'année.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
